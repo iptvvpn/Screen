@@ -1,0 +1,23 @@
+name: Build EXE
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download Tools & Build
+        run: |
+          pip install pyinstaller
+          curl -L -o ffmpeg.zip https://gyan.dev
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg_temp
+          Move-Item ffmpeg_temp\*\bin\ffmpeg.exe .
+          curl -L -o mediamtx.zip https://github.com
+          Expand-Archive mediamtx.zip -DestinationPath .
+          pyinstaller --noconsole --onefile --add-binary "ffmpeg.exe;." --add-binary "mediamtx.exe;." screen_to_dvr.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScreenToDVR-Program
+          path: dist/screen_to_dvr.exe
